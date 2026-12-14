@@ -1,0 +1,48 @@
+{
+  "account": "finnova-prod-ap-south-1",
+  "s3_buckets": [
+    {
+      "name": "finnova-kyc-legacy-export",
+      "block_public_acls": false,
+      "block_public_policy": false,
+      "encryption": "AES256"
+    },
+    {
+      "name": "finnova-kyc-prod-vault",
+      "block_public_acls": true,
+      "block_public_policy": true,
+      "encryption": "aws:kms"
+    }
+  ],
+  "rds_instances": [
+    {
+      "id": "finnova-ledger-staging",
+      "engine": "postgres",
+      "storage_encrypted": false
+    },
+    {
+      "id": "finnova-ledger-prod",
+      "engine": "postgres",
+      "storage_encrypted": true
+    }
+  ],
+  "security_groups": [
+    {
+      "id": "sg-legacy-bastion",
+      "ingress": [
+        {"port": 22, "cidr": "0.0.0.0/0"}
+      ]
+    },
+    {
+      "id": "sg-prod-api",
+      "ingress": [
+        {"port": 443, "cidr": "0.0.0.0/0"}
+      ]
+    }
+  ],
+  "cloudtrail": {
+    "is_multi_region_trail": false,
+    "log_file_validation_enabled": true,
+    "retention_days": 90
+  }
+}

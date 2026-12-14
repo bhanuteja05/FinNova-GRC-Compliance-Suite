@@ -161,4 +161,4 @@ PYTHONPATH=. pytest -v
 python scripts/grc_validator.py
 ```
 
-This verifies all 15 risks (`RSK-001`–`RSK-015`), all 25 ISO 27001:2022 Annex A controls, mandatory Indian DPDP Act / CERT-In 6-hour clauses across corporate policies, and flags wildcard AWS IAM `Action: "*"`, `Resource: "*"`, or missing `aws:MultiFactorAuthPresent` conditions.
+This verifies all 15 risks (`RSK-001`–`RSK-015`), all 25 ISO 27001:2022 Annex A controls, mandatory Indian DPDP Act / CERT-In 6-hour clauses across corporate policies, AWS IAM wildcard/MFA rules, and AWS S3/RDS/Security-Group/CloudTrail baselines, outputting [Compliance_Audit_Evidence.md](reports/Compliance_Audit_Evidence.md).

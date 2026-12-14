@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from scripts.iac_cloud_auditor import CloudFinding, audit_aws_baseline
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -163,22 +165,55 @@ def run_all_checks(root: Path = ROOT_DIR) -> dict[str, Any]:
     for entry in iam_sample.get("policies", []):
         iam_findings.extend(audit_iam_policy_document(entry["name"], entry["document"]))
 
+    iac_baseline = json.loads(
+        (root / "policies" / "iac_samples" / "finnova_aws_baseline.json").read_text(encoding="utf-8")
+    )
+    cloud_findings: list[CloudFinding] = audit_aws_baseline(iac_baseline)
+
     return {
         "deliverables": deliverable_summary,
         "policies_checked": len(policy_missing),
         "iam_policies_audited": len(iam_sample.get("policies", [])),
         "iam_findings": iam_findings,
+        "cloud_findings": cloud_findings,
     }
+
+
+def write_evidence_report(summary: dict[str, Any], out_path: Path) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    lines = [
+        "# FinNova Automated GRC & Cloud Compliance Evidence Report",
+        "",
+        f"- **Risk Register Validated:** {summary['deliverables']['risk_count']} risks (`RSK-001`–`RSK-015`)",
+        f"- **ISO 27001:2022 SoA Validated:** {summary['deliverables']['control_count']} Annex A controls",
+        f"- **Corporate Policies Audited:** {summary['policies_checked']} compliant with DPDP & CERT-In 6h clauses",
+        f"- **IAM Policy Findings:** {len(summary['iam_findings'])}",
+        f"- **AWS Baseline IaC Findings:** {len(summary['cloud_findings'])}",
+        "",
+        "## AWS IAM & Infrastructure Audit Findings",
+        "",
+        "| Severity | Rule ID | Resource / Policy | Control Mapping / Detail |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+    for f in summary["iam_findings"]:
+        lines.append(f"| **{f.severity}** | `{f.rule_id}` | `{f.policy_name}/{f.statement_id}` | {f.message} |")
+    for cf in summary["cloud_findings"]:
+        lines.append(f"| **{cf.severity}** | `{cf.rule_id}` | `{cf.resource}` | {cf.control_mapping} — {cf.message} |")
+    lines.append("")
+    out_path.write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":
     summary = run_all_checks()
+    write_evidence_report(summary, ROOT_DIR / "reports" / "Compliance_Audit_Evidence.md")
     print("[PASS] Deliverables validated:", summary["deliverables"])
     print(f"[PASS] Policies verified: {summary['policies_checked']} corporate policies compliant")
     print(
-        f"[INFO] IAM Policies audited: {summary['iam_policies_audited']} | "
-        f"Findings flagged: {len(summary['iam_findings'])}"
+        f"[INFO] IAM Findings: {len(summary['iam_findings'])} | "
+        f"AWS Baseline Findings: {len(summary['cloud_findings'])}"
     )
     for f in summary["iam_findings"]:
         print(f"  - [{f.severity}] {f.rule_id} ({f.policy_name}/{f.statement_id}): {f.message}")
+    for cf in summary["cloud_findings"]:
+        print(f"  - [{cf.severity}] {cf.rule_id} ({cf.resource}): {cf.message}")
     sys.exit(0)
