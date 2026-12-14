@@ -1,0 +1,45 @@
+{
+  "policies": [
+    {
+      "name": "FinNova-Legacy-CI-Admin-Unsafe",
+      "description": "Legacy CI/CD role flagged during RSK-002 baseline assessment",
+      "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "LegacyFullAdmin",
+            "Effect": "Allow",
+            "Action": "*",
+            "Resource": "*"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FinNova-KYC-S3-Auditor-Compliant",
+      "description": "Least-privilege read-only KYC bucket audit role enforcing MFA (FN-POL-002 / ISO A.8.2)",
+      "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "LeastPrivilegeKYCReadOnly",
+            "Effect": "Allow",
+            "Action": [
+              "s3:GetObject",
+              "s3:ListBucket"
+            ],
+            "Resource": [
+              "arn:aws:s3:::finnova-kyc-ap-south-1",
+              "arn:aws:s3:::finnova-kyc-ap-south-1/*"
+            ],
+            "Condition": {
+              "Bool": {
+                "aws:MultiFactorAuthPresent": "true"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

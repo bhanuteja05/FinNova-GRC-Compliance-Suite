@@ -1,0 +1,26 @@
+name: FinNova GRC Validation CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate-grc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test & workbook dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest openpyxl
+      - name: Run GRC-as-Code & IAM compliance tests
+        env:
+          PYTHONPATH: .
+        run: |
+          pytest -v
+          python scripts/grc_validator.py

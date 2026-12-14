@@ -1,5 +1,7 @@
 # FinNova-GRC-Compliance-Suite
 
+[![GRC Validation CI](https://github.com/bhanuteja05/FinNova-GRC-Compliance-Suite/actions/workflows/ci.yml/badge.svg)](https://github.com/bhanuteja05/FinNova-GRC-Compliance-Suite/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![ISO/IEC 27001:2022](https://img.shields.io/badge/ISO%2FIEC%2027001-2022%20Annex%20A-1B365D?style=for-the-badge)
 ![NIST CSF 2.0](https://img.shields.io/badge/NIST%20CSF-2.0%20Aligned-2C4D75?style=for-the-badge)
 ![India DPDP Act](https://img.shields.io/badge/India%20DPDP%20Act-2023-C00000?style=for-the-badge)
@@ -110,11 +112,15 @@ FinNova-GRC-Compliance-Suite/
 ├── policies/
 │   ├── 01_Information_Security_Policy.md          # FN-POL-001: Enterprise ISMS, DPDP & Cloud Governance
 │   ├── 02_Access_Control_Policy.md                # FN-POL-002: RBAC, Least Privilege, MFA, AWS IAM & QAR
-│   └── 03_Incident_Response_Policy.md             # FN-POL-003: 6-Phase IR, CERT-In 6h & DPDP Sec 8(6)
+│   ├── 03_Incident_Response_Policy.md             # FN-POL-003: 6-Phase IR, CERT-In 6h & DPDP Sec 8(6)
+│   └── iam_samples/finnova_prod_iam_audit.json    # Sample AWS IAM policies audited against ISO A.8.2/A.8.5
 ├── reports/
 │   └── Executive_Gap_Assessment_Report.md         # 1-page Board summary & 30-60-90 day roadmap
-└── scripts/
-    └── generate_grc_workbooks.py                  # Reproducible openpyxl generator for both .xlsx files
+├── scripts/
+│   ├── generate_grc_workbooks.py                  # Reproducible openpyxl generator for both .xlsx files
+│   └── grc_validator.py                           # GRC-as-Code workbook, statutory clause & IAM auditor
+└── tests/
+    └── test_finnova_grc.py                        # Automated pytest compliance validation suite
 ```
 
 ### Artifact Guide
@@ -143,3 +149,16 @@ uv run --with openpyxl python scripts/generate_grc_workbooks.py
 ```
 
 Both workbooks are output to `deliverables/` with auto-fitted column widths, wrapped row heights, freeze panes, auto-filters, conditional formatting, and formula-driven summary dashboards.
+
+---
+
+## 7. Automated GRC-as-Code & IAM Compliance Validation
+
+Run the automated compliance test suite and AWS IAM least-privilege auditor (`scripts/grc_validator.py`) locally or in GitHub Actions CI:
+
+```bash
+PYTHONPATH=. pytest -v
+python scripts/grc_validator.py
+```
+
+This verifies all 15 risks (`RSK-001`–`RSK-015`), all 25 ISO 27001:2022 Annex A controls, mandatory Indian DPDP Act / CERT-In 6-hour clauses across corporate policies, and flags wildcard AWS IAM `Action: "*"`, `Resource: "*"`, or missing `aws:MultiFactorAuthPresent` conditions.
